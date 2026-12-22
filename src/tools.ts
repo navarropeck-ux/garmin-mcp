@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { garminGet, type GarminEnv } from "./garmin";
+import { garminGet, garminGetBytes, type GarminEnv } from "./garmin";
+import { buildSplits, readFit, unzipFit } from "./fit";
 
 const MAX_CHARS = 25_000;
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
@@ -138,6 +139,29 @@ export function buildServer(env: GarminEnv): McpServer {
         if (!activity) return text(`No activity ${args.activity_id}.`);
         const flat = { ...activity, ...(activity.summaryDTO ?? {}) };
         return text({ activity: args.view === "summary" ? summarize(flat) : activity, workout });
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "garmin_activity_splits",
+    {
+      title: "Garmin mile splits and elevation",
+      description:
+        "Splits for one activity by activityId (from garmin_list_activities), read from its original file: time, moving pace, elevation gain and loss, heart rate and watch temperature per mile or km. Set timeline_minutes to also get distance, elevation, heart rate and temperature every few minutes.",
+      inputSchema: {
+        activity_id: z.union([z.string(), z.number()]).transform(String).pipe(z.string().regex(/^\d+$/, "Digits only")),
+        unit: z.enum(["mile", "km"]).default("mile"),
+        timeline_minutes: z.number().int().min(0).max(60).default(0).describe("0 leaves the timeline out"),
+      },
+      annotations: readOnly,
+    },
+    async (args) => {
+      try {
+        const zip = await garminGetBytes(env, `/download-service/files/activity/${args.activity_id}`);
+        return text(buildSplits(readFit(await unzipFit(zip)), args.unit, args.timeline_minutes));
       } catch (e) {
         return fail(e);
       }

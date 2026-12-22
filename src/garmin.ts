@@ -97,3 +97,14 @@ export async function garminGet<T = unknown>(env: GarminEnv, path: string, query
     throw new Error(`Garmin returned a non-JSON response for ${path}; the endpoint path is probably wrong.`);
   }
 }
+
+/** Authenticated download of a binary file, such as an activity's original ZIP. */
+export async function garminGetBytes(env: GarminEnv, path: string): Promise<Uint8Array> {
+  const url = buildUrl(path, {});
+  const send = (token: string) =>
+    fetch(url, { headers: { Authorization: `Bearer ${token}`, Accept: "*/*" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  let res = await send(await getToken(env));
+  if (res.status === 401) res = await send(await getToken(env, true));
+  if (!res.ok) throw new GarminError(res.status, path, await res.text());
+  return new Uint8Array(await res.arrayBuffer());
+}
