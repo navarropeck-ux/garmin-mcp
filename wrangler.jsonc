@@ -1,0 +1,20 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "garmin-mcp",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	// No "id" on purpose: Wrangler creates this KV namespace in your own
+	// Cloudflare account on the first deploy (automatic provisioning).
+	"kv_namespaces": [
+		{
+			"binding": "OAUTH_KV","id": "16aa1898f68f4b2880006bd7855050b7"
+		}
+	],
+	"observability": {
+		"enabled": true
+	}
+}

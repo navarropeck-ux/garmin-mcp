@@ -1,0 +1,34 @@
+{
+  "name": "garmin-mcp",
+  "version": "1.0.0",
+  "description": "Personal, read-only MCP server that connects your own Garmin Connect data to Claude. Runs on Cloudflare Workers (free plan), protected by OAuth and a password you choose.",
+  "keywords": ["mcp", "model-context-protocol", "garmin", "garmin-connect", "claude", "cloudflare-workers"],
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "tsc"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.4.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261128.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.169.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "GARMIN_API_KEY": {
+        "description": "Your **Garmin Connect Personal API key**. Create it while signed in to Garmin Connect Web, on the Personal API Key page ([guide](https://developer.garmin.com/gc-developer-program/personal/personal-api)). It is shown only once."
+      },
+      "ACCESS_PASSWORD": {
+        "description": "A **long random password** (20+ characters, from a password manager). You type it once when you connect Claude to this server. Anyone who knows it can read your Garmin data."
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Secrets for this Worker. Never commit the real values.
+# For local testing: copy this file to .dev.vars and fill it in (.dev.vars is git-ignored).
+# For production: npx wrangler secret put GARMIN_API_KEY / ACCESS_PASSWORD
+GARMIN_API_KEY=your-garmin-personal-api-key # Garmin Connect Web > Personal API Key
+ACCESS_PASSWORD=choose-a-long-random-password # typed once on the consent page
